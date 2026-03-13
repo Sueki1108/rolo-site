@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rolo - Trocas e Vendas Online</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <a href="#" class="logo">Rolo</a>
+        <div class="search-bar">
+            <input type="text" placeholder="O que você procura?">
+            <button><i class="fas fa-search"></i></button>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" onclick="alert('Funcionalidade em desenvolvimento')"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#" onclick="openPostModal()"><i class="fas fa-plus-circle"></i> Anunciar</a></li>
+                <li><a href="#" onclick="startMatchFlow()"><i class="fas fa-heart"></i> Match</a></li>
+                <li id="nav-profile" style="display: none;"><a href="#" onclick="openProfile()"><i class="fas fa-user"></i> Perfil</a></li>
+                <li id="nav-chat" style="display: none;"><a href="#" onclick="openChatList()"><i class="fas fa-comments"></i> Chat</a></li>
+                <li id="nav-login"><a href="#" onclick="openLoginModal()" class="btn-primary" style="padding: 0.5rem 1rem; color: white; border-radius: 20px;">Entrar</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Faça um Rolo!</h1>
+        <p>Troque o que está parado por algo novo ou venda para quem precisa.</p>
+        <button class="btn-primary" style="width: auto; background: white; color: var(--primary-color);" onclick="openPostModal()">Quero desapegar</button>
+    </section>
+
+    <div class="container">
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterProducts('all', event)">Todos</button>
+            <button class="filter-btn" onclick="filterProducts('sale', event)">Comprar</button>
+            <button class="filter-btn" onclick="filterProducts('exchange', event)">Trocar</button>
+        </div>
+
+        <div id="product-grid" class="product-grid">
+            <!-- Products will be injected here by JS -->
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeProductModal()">&times;</span>
+            <div id="modal-product-details">
+                <!-- Product details injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Item Modal -->
+    <div id="post-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closePostModal()">&times;</span>
+            <h2>Anunciar Produto</h2>
+            <form id="post-form">
+                <!-- Form content -->
+                <div class="form-group">
+                    <label for="title">O que você está anunciando?</label>
+                    <input type="text" id="title" placeholder="Ex: iPhone 13, Bicicleta..." required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Tipo de Negociação</label>
+                    <div style="display: flex; gap: 1rem;">
+                        <label><input type="checkbox" name="type" value="sale"> Venda</label>
+                        <label><input type="checkbox" name="type" value="exchange"> Troca</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Preço (se venda)</label>
+                    <input type="number" id="price" placeholder="R$ 0,00">
+                </div>
+
+                <div class="form-group">
+                    <label>Opções de Entrega</label>
+                    <div class="delivery-options">
+                        <label class="delivery-option">
+                            <input type="checkbox" name="delivery" value="hands"> Em mãos
+                        </label>
+                        <label class="delivery-option">
+                            <input type="checkbox" name="delivery" value="carrier"> Transportadora
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Descrição</label>
+                    <textarea id="description" rows="4" placeholder="Conte mais detalhes do seu produto..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary">Publicar Agora</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeProfileModal()">&times;</span>
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <img src="https://placehold.co/100x100/f05b78/fff?text=User" style="border-radius: 50%; width: 100px; height: 100px;">
+                <h2>Meu Perfil</h2>
+                <p>Membro desde 2023</p>
+                <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1rem;">
+                    <span class="tag tag-sale">5 Vendas</span>
+                    <span class="tag tag-exchange">3 Trocas</span>
+                </div>
+            </div>
+            <h3>Meus Anúncios</h3>
+            <div id="profile-products-list" style="display: grid; gap: 1rem;">
+                <!-- User products injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Match Selection Modal -->
+    <div id="match-selection-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeMatchSelectionModal()">&times;</span>
+            <h2>O que você quer trocar?</h2>
+            <p>Selecione um dos seus produtos para começar a dar Match:</p>
+            <div id="my-products-selection" style="display: grid; gap: 1rem; margin-top: 1rem;">
+                <!-- My products injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Match Game Modal -->
+    <div id="match-game-modal" class="modal" style="background-color: white;">
+        <div class="match-container">
+            <header style="position: absolute; top: 0; width: 100%; background: transparent; box-shadow: none;">
+                <button onclick="closeMatchGameModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;"><i class="fas fa-arrow-left"></i> Voltar</button>
+            </header>
+            
+            <div id="match-card-container" class="match-card-container">
+                <!-- Cards injected here -->
+                <div class="no-more-matches" style="display: none; text-align: center;">
+                    <h2>Sem mais produtos por agora! :(</h2>
+                    <p>Volte mais tarde para ver novas oportunidades.</p>
+                </div>
+            </div>
+
+            <div class="match-actions">
+                <button class="action-btn dislike" onclick="handleSwipe('left')"><i class="fas fa-times"></i></button>
+                <button class="action-btn like" onclick="handleSwipe('right')"><i class="fas fa-heart"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Match Success Modal -->
+    <div id="match-success-modal" class="modal" style="background: rgba(240, 91, 120, 0.9);">
+        <div class="modal-content" style="text-align: center; background: transparent; color: white; box-shadow: none;">
+            <h1 style="font-size: 3rem; margin-bottom: 1rem;">It's a Match!</h1>
+            <p style="font-size: 1.5rem;">Vocês gostaram dos produtos um do outro.</p>
+            <div style="display: flex; justify-content: center; gap: 2rem; margin: 2rem 0;">
+                <div id="match-my-item" class="match-item-preview"></div>
+                <div id="match-other-item" class="match-item-preview"></div>
+            </div>
+            <button class="btn-primary" style="background: white; color: var(--primary-color); margin-bottom: 1rem;" onclick="openChatFromMatch()">Enviar Mensagem</button>
+            <button style="background: transparent; border: 2px solid white; color: white; padding: 1rem 2rem; border-radius: 4px; cursor: pointer; font-weight: bold;" onclick="closeMatchSuccessModal()">Continuar Jogando</button>
+        </div>
+    </div>
+
+    <!-- Chat List Modal -->
+    <div id="chat-list-modal" class="modal">
+        <div class="modal-content" style="height: 80vh; display: flex; flex-direction: column;">
+            <span class="close-modal" onclick="closeChatListModal()">&times;</span>
+            <h2>Minhas Conversas</h2>
+            <div id="chat-list" style="flex: 1; overflow-y: auto; margin-top: 1rem;">
+                <!-- Chat items injected here -->
+                <p style="text-align: center; color: #666;">Nenhuma conversa iniciada.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Conversation Modal -->
+    <div id="chat-conversation-modal" class="modal">
+        <div class="modal-content" style="height: 80vh; display: flex; flex-direction: column; padding: 0;">
+            <div class="chat-header" style="padding: 1rem; border-bottom: 1px solid #eee; display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <button onclick="backToChatList()" style="background: none; border: none; cursor: pointer;"><i class="fas fa-arrow-left"></i></button>
+                    <div id="chat-partner-name" style="font-weight: bold;">Nome do Usuário</div>
+                </div>
+                <span onclick="closeChatConversationModal()" style="cursor: pointer;">&times;</span>
+            </div>
+            
+            <div id="chat-messages" style="flex: 1; overflow-y: auto; padding: 1rem; background: #f9f9f9;">
+                <!-- Messages injected here -->
+            </div>
+
+            <div class="chat-input-area" style="padding: 1rem; border-top: 1px solid #eee; display: flex; gap: 0.5rem;">
+                <input type="text" id="message-input" placeholder="Digite sua mensagem..." style="flex: 1; padding: 0.8rem; border: 1px solid #ddd; border-radius: 20px;">
+                <button onclick="sendMessage()" style="background: var(--primary-color); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <span class="close-modal" onclick="closeLoginModal()">&times;</span>
+            <h2 style="margin-bottom: 2rem;">Entre no Rolo</h2>
+            
+            <button class="social-btn facebook" onclick="login('facebook')">
+                <i class="fab fa-facebook-f"></i> Continuar com Facebook
+            </button>
+            
+            <button class="social-btn google" onclick="login('google')">
+                <i class="fab fa-google"></i> Continuar com Google
+            </button>
+            
+            <button class="social-btn email" onclick="toggleEmailLogin()">
+                <i class="fas fa-envelope"></i> Continuar com E-mail
+            </button>
+
+            <div id="email-login-form" style="display: none; margin-top: 1rem; text-align: left;">
+                <div class="form-group">
+                    <label>E-mail</label>
+                    <input type="email" placeholder="seu@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" placeholder="********">
+                </div>
+                <button class="btn-primary" onclick="login('email')">Entrar</button>
+            </div>
+
+            <p style="margin-top: 2rem; color: #666; font-size: 0.9rem;">
+                Ao continuar, você concorda com nossos Termos de Uso e Política de Privacidade.
+            </p>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
